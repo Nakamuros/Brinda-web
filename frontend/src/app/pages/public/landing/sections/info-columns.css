@@ -55,6 +55,12 @@ h3 {
   font-size: var(--step-1);
   color: var(--text-soft);
 }
+.col p.note {
+  font-family: var(--font-text);
+  font-style: normal;
+  font-size: var(--step--1);
+  color: var(--text-soft);
+}
 .col .btn {
   margin-top: var(--space-3);
 }

@@ -18,6 +18,9 @@ import { RevealDirective } from '../../../../shared/reveal.directive';
             <div class="col" [attr.id]="c.id ?? null">
               <h3>{{ c.title }}</h3>
               <p [class.pending]="c.pending">{{ c.text }}</p>
+              @if (c.note) {
+                <p class="note">{{ c.note }}</p>
+              }
               @if (c.href) {
                 <a class="btn btn-cta" [href]="c.href" target="_blank" rel="noopener noreferrer"
                   >Escribir por WhatsApp</a

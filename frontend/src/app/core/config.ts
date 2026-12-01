@@ -65,9 +65,15 @@ export const CONTACT = {
   whatsappMessage: 'Hola BRINDA, quisiera hacer un pedido.',
   /** Texto público de zonas mientras no haya la lista real de distritos. */
   zonesIntro: 'Lima. Distritos con cobertura, muy pronto.',
-  /** Lista real de distritos (la entrega Lucía). Vacío = se muestra zonesIntro. */
-  zones: '',
-  hours: '',
+  /** Lista real de distritos (la entregó Lucía; igual que Términos §5). Vacío = se muestra zonesIntro. */
+  zones:
+    'La Victoria, Cercado de Lima, Lince, Magdalena del Mar, Miraflores, Pueblo Libre, San Borja, San Isidro, San Luis, San Miguel, Santiago de Surco y Surquillo.',
+  /** Lucía enviará las horas; por ahora solo los días (Términos §5). */
+  hours: 'Martes a domingo',
+  /** Teléfono tal como se muestra (mismo número que whatsappNumber). */
+  phoneDisplay: '939 448 967',
+  /** Domicilio de LEGAL.provider.address: no hay atención presencial. */
+  addressNote: 'Solo delivery, sin atención presencial.',
 } as const;
 
 /**
