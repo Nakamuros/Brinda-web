@@ -10,8 +10,8 @@ mkdirSync('capturas', { recursive: true });
 const districts = await (await fetch(`${base}/api/v1/delivery/districts`)).json();
 const zones = new Set(districts.map((d) => d.zoneName));
 const pick = (name) => districts.find((d) => d.name === name);
-const near = pick('Barranco');
-const far = pick('Callao');
+const near = pick('Miraflores');
+const far = pick('San Miguel');
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL });
 const minFee = Math.min(...districts.map((d) => d.fee));

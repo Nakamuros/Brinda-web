@@ -13,7 +13,7 @@ mkdirSync('capturas', { recursive: true });
 
 const districts = await (await fetch(`${base}/api/v1/delivery/districts`)).json();
 const products = (await (await fetch(`${base}/api/v1/catalog/products?size=50`)).json()).content;
-const near = districts.find((d) => d.name === 'Barranco') ?? districts[0];
+const near = districts.find((d) => d.name === 'Miraflores') ?? districts[0];
 const cheap = [...products].filter((p) => p.inStock).sort((a, b) => a.finalPrice - b.finalPrice)[0];
 const pricey = [...products].sort((a, b) => b.finalPrice - a.finalPrice)[0];
 const CLIENT = { dni: '12345678', passport: 'PW123456', phone: '987654321', first: 'Ana María', address: 'Av. Larco 123' };
