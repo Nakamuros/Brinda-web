@@ -145,6 +145,16 @@
               </button>
             </div>
           }
+        } @else if (query().trim() && askLink()) {
+          <app-state-panel
+            title="¿No encuentras lo que buscas?"
+            text="Escríbenos para consultar por el producto que estás buscando."
+          >
+            <a class="btn btn-ghost" [href]="askLink()" target="_blank" rel="noopener noreferrer"
+              >Consultar por WhatsApp</a
+            >
+            <button type="button" class="link" (click)="clearFilters()">Ver todo el catálogo</button>
+          </app-state-panel>
         } @else {
           <app-state-panel
             title="No encontramos productos"

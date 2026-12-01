@@ -2,6 +2,7 @@ import { Location } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CatalogoSoon } from './catalogo-soon';
+import { whatsappLink } from '../../../core/info';
 import { Product } from '../../../models/product';
 import { CartService } from '../../../services/cart.service';
 import { CatalogService } from '../../../services/catalog.service';
@@ -77,6 +78,11 @@ export class Catalogo {
   );
   protected readonly hasFilters = computed(
     () => !!this.query().trim() || !!this.category() || this.onlyOffers(),
+  );
+
+  /** Búsqueda sin resultados: consulta por WhatsApp con lo que escribió el cliente. */
+  protected readonly askLink = computed(() =>
+    whatsappLink(`Hola BRINDA, quisiera consultar por: ${this.query().trim()}`),
   );
 
   constructor() {
