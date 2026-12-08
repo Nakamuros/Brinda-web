@@ -237,6 +237,559 @@
       ]
     },
     {
+      "name": "00b · Datos de prueba (QA Newman, solo localhost)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const host = (pm.variables.replaceIn(pm.request.url.toString()).match(/^https?:\\/\\/([^:/?#]+)/) || [])[1]; // baseUrl ya resuelto",
+              "if (!['localhost', '127.0.0.1'].includes(host)) { postman.setNextRequest(null); throw new Error('00b/99 solo corren contra localhost o 127.0.0.1 (baseUrl = ' + host + ')'); }"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "00b.1 Categoría QA Newman (¿existe?)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "const j = pm.response.json();",
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const cat = j.find(c => c.name === 'QA Newman');",
+                  "if (cat) { s('catQaId', String(cat.id)); postman.setNextRequest('00b.3 Activar categoría QA Newman'); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "00b.2 Crear categoría QA Newman",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "s('catQaId', String(pm.response.json().id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"QA Newman\", \"description\": \"Datos de prueba de Newman\", \"iconUrl\": null, \"active\": true, \"displayOrder\": 9999 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "00b.3 Activar categoría QA Newman",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "pm.test('200 y activa', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().active).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/categories/{{catQaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "categories",
+                "{{catQaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"QA Newman\", \"description\": \"Datos de prueba de Newman\", \"iconUrl\": null, \"active\": true, \"displayOrder\": 9999 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "00b.4 Productos QA existentes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "const QA = [",
+                  "  { sku: 'QA-WHI', key: 'whisky', name: 'QA Newman Whisky Etiqueta Negra 750 ml', price: 159.90, offer: 149.90, featured: true, stock: 12, min: 3, max: 20 },",
+                  "  { sku: 'QA-PIS', key: 'pisco', name: 'QA Newman Pisco Quebranta 500 ml', price: 48.00, stock: 24, min: 6, max: 36 },",
+                  "  { sku: 'QA-SNK', key: 'snack', name: 'QA Newman Piqueo Mixto 200 g', price: 9.50, stock: 40, min: 10, max: 60 },",
+                  "  { sku: 'QA-ICE', key: 'ice', name: 'QA Newman Bolsa de Hielo 2 kg', price: 8.00, stock: 30, min: 12, max: 50 },",
+                  "];",
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const have = new Set(pm.response.json().content.map(p => p.sku));",
+                  "const missing = QA.map(d => d.sku).filter(k => !have.has(k));",
+                  "s('qaMissing', JSON.stringify(missing));",
+                  "if (!missing.length) postman.setNextRequest('00b.6 Productos QA (ids y estado)');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=ALL&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "ALL"
+                },
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "00b.5 Crear producto QA faltante",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "const QA = [",
+                  "  { sku: 'QA-WHI', key: 'whisky', name: 'QA Newman Whisky Etiqueta Negra 750 ml', price: 159.90, offer: 149.90, featured: true, stock: 12, min: 3, max: 20 },",
+                  "  { sku: 'QA-PIS', key: 'pisco', name: 'QA Newman Pisco Quebranta 500 ml', price: 48.00, stock: 24, min: 6, max: 36 },",
+                  "  { sku: 'QA-SNK', key: 'snack', name: 'QA Newman Piqueo Mixto 200 g', price: 9.50, stock: 40, min: 10, max: 60 },",
+                  "  { sku: 'QA-ICE', key: 'ice', name: 'QA Newman Bolsa de Hielo 2 kg', price: 8.00, stock: 30, min: 12, max: 50 },",
+                  "];",
+                  "const missing = JSON.parse(g('qaMissing'));",
+                  "const sku = missing.shift();",
+                  "const d = QA.find(x => x.sku === sku);",
+                  "const ends = new Date(Date.now() + 30 * 86400000).toISOString();",
+                  "const body = { categoryId: Number(g('catQaId')), sku: d.sku, name: d.name, description: 'Dato de prueba de Newman', price: d.price,",
+                  "  discountPrice: d.offer ?? null, offerEndsAt: d.offer ? ends : null, imageUrl: null, minStock: d.min, maxStock: d.max,",
+                  "  available: true, featured: !!d.featured };",
+                  "s('qaBody', JSON.stringify(body)); s('qaMissing', JSON.stringify(missing));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "if (JSON.parse(g('qaMissing')).length) postman.setNextRequest('00b.5 Crear producto QA faltante');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{qaBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "00b.6 Productos QA (ids y estado)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "const QA = [",
+                  "  { sku: 'QA-WHI', key: 'whisky', name: 'QA Newman Whisky Etiqueta Negra 750 ml', price: 159.90, offer: 149.90, featured: true, stock: 12, min: 3, max: 20 },",
+                  "  { sku: 'QA-PIS', key: 'pisco', name: 'QA Newman Pisco Quebranta 500 ml', price: 48.00, stock: 24, min: 6, max: 36 },",
+                  "  { sku: 'QA-SNK', key: 'snack', name: 'QA Newman Piqueo Mixto 200 g', price: 9.50, stock: 40, min: 10, max: 60 },",
+                  "  { sku: 'QA-ICE', key: 'ice', name: 'QA Newman Bolsa de Hielo 2 kg', price: 8.00, stock: 30, min: 12, max: 50 },",
+                  "];",
+                  "const j = pm.response.json();",
+                  "pm.test('200 y los 4 productos QA', () => { pm.response.to.have.status(200); QA.forEach(d => pm.expect(j.content.some(p => p.sku === d.sku), d.sku).to.be.true); });",
+                  "const by = {}; j.content.forEach(p => by[p.sku] = p);",
+                  "QA.forEach(d => s(d.key + 'Id', by[d.sku].id));",
+                  "s('qaPut', JSON.stringify(QA.map(d => d.sku)));",
+                  "s('qaAdjust', JSON.stringify(QA.filter(d => by[d.sku].stockQuantity !== d.stock).map(d => ({ id: by[d.sku].id, change: d.stock - by[d.sku].stockQuantity }))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=ALL&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "ALL"
+                },
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "00b.7 Restablecer producto QA (precio, oferta, visible)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "const QA = [",
+                  "  { sku: 'QA-WHI', key: 'whisky', name: 'QA Newman Whisky Etiqueta Negra 750 ml', price: 159.90, offer: 149.90, featured: true, stock: 12, min: 3, max: 20 },",
+                  "  { sku: 'QA-PIS', key: 'pisco', name: 'QA Newman Pisco Quebranta 500 ml', price: 48.00, stock: 24, min: 6, max: 36 },",
+                  "  { sku: 'QA-SNK', key: 'snack', name: 'QA Newman Piqueo Mixto 200 g', price: 9.50, stock: 40, min: 10, max: 60 },",
+                  "  { sku: 'QA-ICE', key: 'ice', name: 'QA Newman Bolsa de Hielo 2 kg', price: 8.00, stock: 30, min: 12, max: 50 },",
+                  "];",
+                  "const list = JSON.parse(g('qaPut'));",
+                  "const sku = list.shift();",
+                  "const d = QA.find(x => x.sku === sku);",
+                  "const ends = new Date(Date.now() + 30 * 86400000).toISOString();",
+                  "const body = { categoryId: Number(g('catQaId')), sku: d.sku, name: d.name, description: 'Dato de prueba de Newman', price: d.price,",
+                  "  discountPrice: d.offer ?? null, offerEndsAt: d.offer ? ends : null, imageUrl: null, minStock: d.min, maxStock: d.max,",
+                  "  available: true, featured: !!d.featured };",
+                  "s('qaPutId', g(d.key + 'Id')); s('qaBody', JSON.stringify(body)); s('qaPut', JSON.stringify(list));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "pm.test('200 y visible', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().available).to.be.true; });",
+                  "if (JSON.parse(g('qaPut')).length) postman.setNextRequest('00b.7 Restablecer producto QA (precio, oferta, visible)');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/products/{{qaPutId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "products",
+                "{{qaPutId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{{qaBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "00b.8 Quitar promo del pisco QA (si quedó de otra corrida)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "pm.test('2xx, 404 o 422 (no tenía promo)', () => pm.expect([200, 204, 404, 422]).to.include(pm.response.code));",
+                  "if (!JSON.parse(g('qaAdjust')).length) postman.setNextRequest('00b.10 Productos QA listos');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/products/{{piscoId}}/promo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "products",
+                "{{piscoId}}",
+                "promo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "00b.9 Ajustar stock QA al valor inicial",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "const list = JSON.parse(g('qaAdjust'));",
+                  "const a = list.shift();",
+                  "s('qaAdjId', a.id); s('qaAdjChange', String(a.change)); s('qaAdjust', JSON.stringify(list));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "if (JSON.parse(g('qaAdjust')).length) postman.setNextRequest('00b.9 Ajustar stock QA al valor inicial');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/inventory/products/{{qaAdjId}}/adjust",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "inventory",
+                "products",
+                "{{qaAdjId}}",
+                "adjust"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"quantityChange\": {{qaAdjChange}}, \"reason\": \"Newman: stock inicial de prueba\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "00b.10 Productos QA listos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "const QA = [",
+                  "  { sku: 'QA-WHI', key: 'whisky', name: 'QA Newman Whisky Etiqueta Negra 750 ml', price: 159.90, offer: 149.90, featured: true, stock: 12, min: 3, max: 20 },",
+                  "  { sku: 'QA-PIS', key: 'pisco', name: 'QA Newman Pisco Quebranta 500 ml', price: 48.00, stock: 24, min: 6, max: 36 },",
+                  "  { sku: 'QA-SNK', key: 'snack', name: 'QA Newman Piqueo Mixto 200 g', price: 9.50, stock: 40, min: 10, max: 60 },",
+                  "  { sku: 'QA-ICE', key: 'ice', name: 'QA Newman Bolsa de Hielo 2 kg', price: 8.00, stock: 30, min: 12, max: 50 },",
+                  "];",
+                  "const by = {}; pm.response.json().content.forEach(p => by[p.sku] = p);",
+                  "pm.test('Stock, visibilidad y oferta iniciales', () => QA.forEach(d => { pm.expect(by[d.sku].stockQuantity, d.sku).to.eql(d.stock); pm.expect(by[d.sku].available).to.be.true; pm.expect(by[d.sku].offerActive).to.eql(!!d.offer); }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=ALL&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "ALL"
+                },
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "01 · Catálogo público y filtros",
       "item": [
         {
@@ -612,7 +1165,7 @@
       "name": "02 · Preparación (ids, precios y stock)",
       "item": [
         {
-          "name": "02.1 Resolver productos del seed por SKU",
+          "name": "02.1 Resolver productos QA por SKU",
           "event": [
             {
               "listen": "test",
@@ -624,12 +1177,12 @@
                   "const j = pm.response.json();",
                   "pm.test('200', () => pm.response.to.have.status(200));",
                   "const by = {}; j.content.forEach(p => by[p.sku] = p);",
-                  "['WHI-001', 'PIS-001', 'SNK-001', 'ICE-001'].forEach(k => pm.test('Existe ' + k, () => pm.expect(by[k], k).to.exist));",
-                  "s('whiskyId', by['WHI-001'].id); s('whiskyFinal', String(by['WHI-001'].finalPrice));",
-                  "s('piscoId', by['PIS-001'].id); s('piscoPrice', String(by['PIS-001'].finalPrice));",
-                  "s('snackId', by['SNK-001'].id); s('snackPrice', String(by['SNK-001'].finalPrice));",
-                  "s('iceId', by['ICE-001'].id);",
-                  "pm.test('El whisky tiene oferta vigente', () => pm.expect(by['WHI-001'].offerActive).to.be.true);"
+                  "['QA-WHI', 'QA-PIS', 'QA-SNK', 'QA-ICE'].forEach(k => pm.test('Existe ' + k, () => pm.expect(by[k], k).to.exist));",
+                  "s('whiskyId', by['QA-WHI'].id); s('whiskyFinal', String(by['QA-WHI'].finalPrice));",
+                  "s('piscoId', by['QA-PIS'].id); s('piscoPrice', String(by['QA-PIS'].finalPrice));",
+                  "s('snackId', by['QA-SNK'].id); s('snackPrice', String(by['QA-SNK'].finalPrice));",
+                  "s('iceId', by['QA-ICE'].id);",
+                  "pm.test('El whisky tiene oferta vigente', () => pm.expect(by['QA-WHI'].offerActive).to.be.true);"
                 ]
               }
             }
@@ -638,7 +1191,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/products?size=100",
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=ALL&size=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -650,8 +1203,16 @@
               ],
               "query": [
                 {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "ALL"
+                },
+                {
                   "key": "size",
-                  "value": "100"
+                  "value": "50"
                 }
               ]
             }
@@ -682,7 +1243,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/products?size=100",
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=ALL&size=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -694,8 +1255,16 @@
               ],
               "query": [
                 {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "ALL"
+                },
+                {
                   "key": "size",
-                  "value": "100"
+                  "value": "50"
                 }
               ]
             }
@@ -1111,7 +1680,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Combo Prueba {{ts}}\",\n  \"description\": \"Piqueo + hielo\",\n  \"imageUrl\": \"\",\n  \"price\": 15.5,\n  \"minStock\": 0,\n  \"maxStock\": 10,\n  \"featured\": false,\n  \"available\": true,\n  \"items\": [\n    {\n      \"productId\": \"{{snackId}}\",\n      \"quantity\": 1\n    },\n    {\n      \"productId\": \"{{iceId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"unitsToBuild\": 3\n}",
+              "raw": "{\n  \"name\": \"QA Newman Combo {{ts}}\",\n  \"description\": \"Piqueo + hielo\",\n  \"imageUrl\": \"\",\n  \"price\": 15.5,\n  \"minStock\": 0,\n  \"maxStock\": 10,\n  \"featured\": false,\n  \"available\": true,\n  \"items\": [\n    {\n      \"productId\": \"{{snackId}}\",\n      \"quantity\": 1\n    },\n    {\n      \"productId\": \"{{iceId}}\",\n      \"quantity\": 1\n    }\n  ],\n  \"unitsToBuild\": 3\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1147,7 +1716,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/products?size=100",
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=ALL&size=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1159,8 +1728,16 @@
               ],
               "query": [
                 {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "ALL"
+                },
+                {
                   "key": "size",
-                  "value": "100"
+                  "value": "50"
                 }
               ]
             }
@@ -1416,7 +1993,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/products?size=100",
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=ALL&size=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -1428,8 +2005,16 @@
               ],
               "query": [
                 {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "ALL"
+                },
+                {
                   "key": "size",
-                  "value": "100"
+                  "value": "50"
                 }
               ]
             }
@@ -3273,7 +3858,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/products?size=100",
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=ALL&size=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -3285,8 +3870,16 @@
               ],
               "query": [
                 {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "ALL"
+                },
+                {
                   "key": "size",
-                  "value": "100"
+                  "value": "50"
                 }
               ]
             }
@@ -3680,7 +4273,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/products?size=100",
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=ALL&size=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -3692,8 +4285,16 @@
               ],
               "query": [
                 {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "ALL"
+                },
+                {
                   "key": "size",
-                  "value": "100"
+                  "value": "50"
                 }
               ]
             }
@@ -4005,7 +4606,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/products?size=100",
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=ALL&size=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -4017,8 +4618,16 @@
               ],
               "query": [
                 {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "ALL"
+                },
+                {
                   "key": "size",
-                  "value": "100"
+                  "value": "50"
                 }
               ]
             }
@@ -4099,7 +4708,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/products?size=100",
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=ALL&size=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -4111,8 +4720,16 @@
               ],
               "query": [
                 {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "ALL"
+                },
+                {
                   "key": "size",
-                  "value": "100"
+                  "value": "50"
                 }
               ]
             }
@@ -5574,7 +6191,7 @@
                   "const j = pm.response.json();",
                   "pm.test('200 y todos EXPIRED', () => { pm.response.to.have.status(200); j.content.forEach(o => pm.expect(o.status).to.eql('EXPIRED')); });",
                   "if (j.content.length && !g('expiredOrderId')) s('expiredOrderId', j.content[0].id);",
-                  "postman.setNextRequest(g('expiredOrderId') ? '11.2 Stock antes de confirmar el vencido' : '12.1 Login para probar el cierre de sesión');"
+                  "postman.setNextRequest(g('expiredOrderId') ? '11.2 Stock antes de confirmar el vencido' : '12b.1 Sin privacidad ni correo → 400');"
                 ]
               }
             }
@@ -5632,7 +6249,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/products?size=100",
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=ALL&size=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -5644,8 +6261,16 @@
               ],
               "query": [
                 {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "ALL"
+                },
+                {
                   "key": "size",
-                  "value": "100"
+                  "value": "50"
                 }
               ]
             }
@@ -5774,7 +6399,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/admin/products?size=100",
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=ALL&size=50",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -5786,8 +6411,16 @@
               ],
               "query": [
                 {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "ALL"
+                },
+                {
                   "key": "size",
-                  "value": "100"
+                  "value": "50"
                 }
               ]
             }
@@ -6803,6 +7436,293 @@
                 "admin",
                 "complaints",
                 "{{adminComplaintId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "99 · Limpieza (oculta los datos QA, solo localhost)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const host = (pm.variables.replaceIn(pm.request.url.toString()).match(/^https?:\\/\\/([^:/?#]+)/) || [])[1]; // baseUrl ya resuelto",
+              "if (!['localhost', '127.0.0.1'].includes(host)) { postman.setNextRequest(null); throw new Error('00b/99 solo corren contra localhost o 127.0.0.1 (baseUrl = ' + host + ')'); }"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "99.0a Productos QA Newman visibles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const ids = [];",
+                  "pm.response.json().content.filter(p => p.name.startsWith('QA Newman')).forEach(p => ids.push(p.id));",
+                  "s('hideIds', JSON.stringify(ids));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=qa%20newman&visibility=VISIBLE&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "qa%20newman"
+                },
+                {
+                  "key": "visibility",
+                  "value": "VISIBLE"
+                },
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "99.0b Productos \"Producto Test\" visibles (carpeta 10)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const ids = JSON.parse(g('hideIds') || '[]');",
+                  "pm.response.json().content.filter(p => p.name.startsWith('Producto Test')).forEach(p => ids.push(p.id));",
+                  "s('hideIds', JSON.stringify(ids));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/products?q=producto%20test&visibility=VISIBLE&size=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "producto%20test"
+                },
+                {
+                  "key": "visibility",
+                  "value": "VISIBLE"
+                },
+                {
+                  "key": "size",
+                  "value": "50"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "99.1 Ocultar productos y combos de prueba",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "const n = JSON.parse(g('hideIds')).length;",
+                  "if (n) pm.test('200 y ocultos', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().changed).to.eql(n); });",
+                  "else pm.test('Nada que ocultar → 400 (lista vacía)', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/products/visibility",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "products",
+                "visibility"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"ids\": {{hideIds}}, \"available\": false }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "99.2 Desactivar categoría QA Newman",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "pm.test('200 e inactiva', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().active).to.be.false; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/categories/{{catQaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "categories",
+                "{{catQaId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"name\": \"QA Newman\", \"description\": \"Datos de prueba de Newman\", \"iconUrl\": null, \"active\": false, \"displayOrder\": 9999 }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "99.3 El catálogo público ya no muestra datos QA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "pm.test('200 y sin productos QA', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().content.length).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/catalog/products?q=qa%20newman",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalog",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "qa%20newman"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "99.4 El catálogo público no muestra \"Producto Test\"",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const g = k => pm.collectionVariables.get(k);",
+                  "const s = (k, v) => pm.collectionVariables.set(k, v);",
+                  "pm.test('200 y sin Producto Test', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().content.filter(p => p.name.startsWith('Producto Test')).length).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/catalog/products?q=producto%20test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "catalog",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "producto%20test"
+                }
               ]
             }
           }

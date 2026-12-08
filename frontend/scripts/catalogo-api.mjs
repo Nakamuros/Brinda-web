@@ -8,7 +8,11 @@ const base = process.env.BASE_URL ?? 'http://localhost:4200';
 mkdirSync('capturas', { recursive: true });
 
 // Lo que dice la API directamente, para comparar con lo que pinta la pantalla.
+// Todas las páginas (la API devuelve como máximo 50 por página).
 const api = await (await fetch(`${base}/api/v1/catalog/products?size=50`)).json();
+for (let p = 1; p < api.totalPages; p++) {
+  api.content.push(...(await (await fetch(`${base}/api/v1/catalog/products?size=50&page=${p}`)).json()).content);
+}
 const cats = await (await fetch(`${base}/api/v1/catalog/categories`)).json();
 
 const browser = await chromium.launch();
@@ -33,6 +37,12 @@ for (const { name, width, height } of [
   if (api.totalElements > 0) {
     await page.waitForSelector('app-product-card');
     await page.waitForTimeout(1200);
+    // La rejilla muestra tandas de 12: abrir todas antes de comparar con la API.
+    const more = page.getByRole('button', { name: /^Ver más/ });
+    while (await more.count()) {
+      await more.click();
+      await page.waitForTimeout(150);
+    }
     const names = await page.locator('app-product-card .name').allTextContents();
     check(`${name}px pinta los ${api.totalElements} productos de la API`, names.length === api.totalElements, `${names.length}`);
     check(

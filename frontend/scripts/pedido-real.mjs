@@ -139,8 +139,8 @@ for (const size of sizes) {
     });
   }
 
-  // Carrito real desde el catálogo: 2 unidades del producto más barato.
-  await page.goto(`${base}/catalogo`, { waitUntil: 'networkidle' });
+  // Carrito real desde el catálogo: 2 unidades del producto más barato (buscado: la rejilla muestra tandas de 12).
+  await page.goto(`${base}/catalogo?q=${encodeURIComponent(cheap.name)}`, { waitUntil: 'networkidle' });
   const card = page.locator('app-product-card', { hasText: cheap.name });
   await card.getByRole('button', { name: /^Agregar/ }).click();
   await until(page, async () => (await card.locator('app-qty-stepper').count()) === 1);

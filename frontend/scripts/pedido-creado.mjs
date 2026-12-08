@@ -1,8 +1,9 @@
 // Verifica /pedido/:codigo (paso pendiente de WhatsApp) y la sección "Cómo pedir" de la landing.
 // NO crea pedidos: el POST /orders se intercepta con una respuesta simulada (el mensaje real lo prueba Newman).
-// Uso: node scripts/pedido-creado.mjs   (con backend y `ng serve` encendidos: el catálogo y los distritos son reales)
+// Uso: node scripts/pedido-creado.mjs   (con backend y `ng serve` encendidos: distritos reales; catálogo de ejemplo de scripts/fixture.mjs)
 import { chromium } from 'playwright';
 import { passAgeGate } from './age.mjs';
+import { mockCatalog } from './fixture.mjs';
 import { mkdirSync } from 'node:fs';
 
 const base = process.env.BASE_URL ?? 'http://localhost:4200';
@@ -74,6 +75,7 @@ for (const { name, width, height } of sizes) {
 for (const { name, width, height } of sizes) {
   const ctx = await browser.newContext({ viewport: { width, height } });
   await passAgeGate(ctx);
+  await mockCatalog(ctx);
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

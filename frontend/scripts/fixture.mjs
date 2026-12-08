@@ -1,4 +1,4 @@
-// Catálogo de EJEMPLO solo para las pruebas de navegador (catalogo.mjs, carrito.mjs): intercepta la API
+// Catálogo de EJEMPLO solo para las pruebas de navegador (catalogo.mjs, carrito.mjs, pedido.mjs, pedido-creado.mjs): intercepta la API
 // con `fixtures/catalogo.json`. Nombres y precios son inventados; nunca entran al código de la app.
 import { readFileSync } from 'node:fs';
 

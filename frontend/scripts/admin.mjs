@@ -1,14 +1,14 @@
 // Verifica el panel /admin de reclamos contra la API real a 360/768/1440.
-// La clave del admin se lee de backend/.env (POSTMAN_ADMIN_NEW_PASSWORD) y NUNCA se imprime.
+// La clave del admin se toma de ADMIN_PASSWORD o de backend/.env (POSTMAN_ADMIN_NEW_PASSWORD) y NUNCA se imprime.
 // Requiere backend (8080) y `ng serve` (4200). Uso: PW_CHANNEL=chrome node scripts/admin.mjs
 import { chromium } from 'playwright';
 import { readFileSync, mkdirSync } from 'node:fs';
 
 const base = process.env.BASE_URL ?? 'http://localhost:4200';
 const env = readFileSync(new URL('../../backend/.env', import.meta.url), 'utf8');
-const password = /^POSTMAN_ADMIN_NEW_PASSWORD=(.*)$/m.exec(env)?.[1]?.trim();
+const password = process.env.ADMIN_PASSWORD || /^POSTMAN_ADMIN_NEW_PASSWORD=(.*)$/m.exec(env)?.[1]?.trim();
 if (!password) {
-  console.log('Falta POSTMAN_ADMIN_NEW_PASSWORD en backend/.env');
+  console.log('Falta ADMIN_PASSWORD (o POSTMAN_ADMIN_NEW_PASSWORD en backend/.env)');
   process.exit(2);
 }
 const sizes = [
@@ -138,10 +138,10 @@ for (const [idx, { name, width, height }] of sizes.entries()) {
   if (name === '1440') {
     // Responder: validación, confirmación en dos pasos y estado final.
     await page.getByRole('button', { name: 'Registrar respuesta' }).click();
-    check(L('responder sin texto muestra error'), await page.getByRole('alert').filter({ hasText: 'Escribe las observaciones' }).isVisible());
+    check(L('responder sin texto muestra error'), await page.getByRole('alert').filter({ hasText: 'Escribe las observaciones' }).waitFor({ timeout: 3000 }).then(() => true, () => false));
     await page.locator('#rt').fill('Se repone el producto y se piden disculpas.');
     await page.getByRole('button', { name: 'Registrar respuesta' }).click();
-    check(L('pide confirmar antes de registrar'), await page.getByText('ya no se puede editar').isVisible());
+    check(L('pide confirmar antes de registrar'), await page.getByText('ya no se puede editar').waitFor({ timeout: 3000 }).then(() => true, () => false));
     await page.screenshot({ path: `capturas/admin-${name}-confirmar.png` });
     await page.getByRole('button', { name: 'Sí, registrar' }).click();
     await page.getByText('La respuesta registrada no se edita').waitFor();

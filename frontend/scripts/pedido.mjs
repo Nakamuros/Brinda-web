@@ -1,8 +1,10 @@
-// Verifica el formulario de /pedido contra la API REAL (backend :8080 vía proxy). Solo lectura: no pulsa
+// Verifica el formulario de /pedido: distritos de la API REAL (backend :8080 vía proxy) y catálogo de EJEMPLO
+// (scripts/fixture.mjs), para no depender de los productos de la BD. Solo lectura: no pulsa
 // "Finalizar compra" (el envío del pedido se prueba en pedido-real.mjs).
 // Uso: node scripts/pedido.mjs   (con backend y `ng serve` encendidos)
 import { chromium } from 'playwright';
 import { passAgeGate } from './age.mjs';
+import { mockCatalog } from './fixture.mjs';
 import { mkdirSync } from 'node:fs';
 
 const base = process.env.BASE_URL ?? 'http://localhost:4200';
@@ -40,6 +42,7 @@ for (const { name, width, height } of [
 ]) {
   const ctx = await browser.newContext({ viewport: { width, height } });
   await passAgeGate(ctx);
+  await mockCatalog(ctx);
   const page = await ctx.newPage();
   const errors = [];
   const posts = [];
@@ -57,14 +60,14 @@ for (const { name, width, height } of [
     return false;
   };
 
-  // Carrito real: 2 piscos y 1 whisky (oferta) desde el catálogo
+  // Carrito: 2 piscos y 1 whisky desde el catálogo de ejemplo
   await page.goto(`${base}/catalogo`, { waitUntil: 'networkidle' });
   await page.waitForSelector('app-product-card');
   const pisco = page.locator('app-product-card', { hasText: 'Pisco Quebranta' });
   await pisco.getByRole('button', { name: /^Agregar/ }).click();
   await until(async () => (await pisco.locator('app-qty-stepper').count()) === 1);
   await pisco.getByRole('button', { name: /Aumentar cantidad/ }).click();
-  await page.locator('app-product-card', { hasText: 'Whisky Etiqueta Negra' }).getByRole('button', { name: /^Agregar/ }).click();
+  await page.locator('app-product-card', { hasText: 'Whisky 12 años' }).getByRole('button', { name: /^Agregar/ }).click();
 
   // Desde el carrito: "Continuar con el pedido"
   await page.locator('a.cart').click();
@@ -183,6 +186,7 @@ for (const { name, width, height } of [
 {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 780 } });
   await passAgeGate(ctx);
+  await mockCatalog(ctx);
   const page = await ctx.newPage();
   await page.goto(`${base}/pedido`, { waitUntil: 'networkidle' });
   await page.waitForSelector('app-state-panel');
