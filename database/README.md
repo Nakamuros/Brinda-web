@@ -49,6 +49,13 @@ Las claves nuevas de los roles van como `DB_OWNER_PASSWORD` y `DB_APP_PASSWORD` 
    ```
    `create_admin.sql` rechaza un hash que no sea BCrypt de costo 12 y deja `must_change_password = TRUE`: el primer ingreso exige cambiar la clave. Al final muestra los usuarios y `seed_admin_presente`, que debe ser 0 (con perfil `prod`, si existe `admin@brinda.local` la app no arranca).
 
+## Carga del catálogo real (local)
+Herramientas de un solo uso en `setup/tools/` (sin dependencias del proyecto). Los datos de Lucía (CSV y fotos) viven **fuera del repo** y nunca se commitean.
+1. `python setup/tools/procesar_fotos.py <carpeta_datos> <carpeta_salida>`: usa Pillow del equipo. Recorta el blanco, centra en un cuadrado blanco (máx. 1000 px, sin ampliar), WebP 85, nombre en minúsculas sin tildes. Lee `productos_para_cargar.csv` para saber qué fotos usar e imprime tamaños y resolución.
+2. `node setup/tools/importar_catalogo.mjs <carpeta_datos> <carpeta_fotos> [--apply]`: usa la API real del admin. Sin `--apply` solo muestra lo que haría. Se niega si la API o `DB_URL` de `backend/.env` no son localhost; la clave va en `$env:ADMIN_PASSWORD`. Oculta los ejemplos del seed y desactiva sus categorías, crea las categorías del CSV ("Combos y promociones" al final), sube cada foto, crea el producto (visible si `visible_propuesto = SI`, `minStock`/`maxStock` 0) y repone su stock. Idempotente por nombre.
+
+Recrear la BD local desde cero (borra todo): copia con `pg_dump` a `backups/`, `docker compose down -v` y `up -d` en `brinda-db/`, `01_create_roles.sql` con las claves de `backend/.env`, `ALTER DATABASE brinda SET timezone TO 'America/Lima'` y `CREATE EXTENSION pg_trgm`, y arrancar el backend con perfil `local`. Vuelve la clave inicial del admin del seed.
+
 ## Privilegios y builds de release
 - `setup/02_grants.sql` es la **fuente única** de privilegios de `brinda_app`. El `pom.xml` lo copia como `db/migration/afterMigrate.sql` y Flyway lo ejecuta con `brinda_owner` tras cada migración (arranque de la app). Idempotente.
 - **Los builds de release usan siempre `mvn clean package`.** Un `target/` viejo puede arrastrar el seed (`V3`) a `db/migration`. Defensas: el test `MigrationsSeedGuardTest` rompe el build si lo encuentra, y con perfil `prod` la app no arranca si existe el usuario `admin@brinda.local`.
