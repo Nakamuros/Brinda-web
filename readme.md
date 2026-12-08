@@ -56,7 +56,7 @@ Mismo Wi‑Fi que la PC. Averigua la IP con `ipconfig` (IPv4) y abre `http://<es
 ## Pruebas
 ```powershell
 cd frontend
-npx ng test --no-watch     # 66 tests (Vitest), no necesita servidores (si se cae por memoria, apaga antes ng serve)
+npx ng test --no-watch     # 106 tests (Vitest), no necesita servidores (si se cae por memoria, apaga ng serve o córrelos por carpeta con --include "src/app/pages/**/*.spec.ts")
 npx ng build               # build de producción (debe salir sin avisos)
 
 cd ../backend
@@ -64,23 +64,25 @@ mvn test                   # 80 tests unitarios (con JAVA_HOME en JDK 21)
 ```
 Verificaciones en navegador (Playwright, en `frontend/`, con los servidores arriba; guardan capturas en `frontend/capturas/`, ignorada por git):
 ```powershell
-node scripts/catalogo-api.mjs   # catálogo contra la API real (necesita backend)
-node scripts/pedido.mjs         # formulario del checkout contra la API real (necesita backend; no crea pedidos)
+node scripts/catalogo-api.mjs   # catálogo contra la API real (necesita backend; abre todas las tandas de "Ver más")
+node scripts/pedido.mjs         # formulario del checkout: distritos reales y catálogo del fixture (necesita backend; no crea pedidos)
 node scripts/pedido-real.mjs    # pedido real: crea 3 pedidos de prueba y agota el límite de 5/min (espera 1 min para repetir)
-node scripts/pedido-creado.mjs  # "Cómo pedir" de la landing y /pedido/:codigo (paso de WhatsApp, contraste, recarga, reduced-motion); simula el POST, no crea pedidos
+node scripts/pedido-creado.mjs  # "Cómo pedir" de la landing y /pedido/:codigo (paso de WhatsApp, contraste, recarga, reduced-motion); catálogo del fixture, simula el POST, no crea pedidos
 node scripts/reclamos-publico.mjs # formulario del Libro de Reclamaciones: CREA 3 reclamos reales y descarga sus PDF (límite 3/min: espera 1 min para repetir)
 node scripts/catalogo.mjs       # catálogo con el fixture de ejemplo (scripts/fixtures/catalogo.json; solo ng serve)
 node scripts/carrito.mjs        # carrito con el fixture de ejemplo (solo ng serve)
 node scripts/legal.mjs          # control de edad, pie legal y /libro-de-reclamaciones (solo ng serve)
 node scripts/admin-productos.mjs # panel de productos, fotos, combos, categorías y zonas (simulado sin clave; con $env:ADMIN_PASSWORD, solo lectura real)
 node scripts/admin-pedidos.mjs  # panel de pedidos (API real con $env:ADMIN_PASSWORD; sin clave corre en modo simulado)
-node scripts/admin.mjs          # panel de reclamos contra la API real (backend + ng serve; lee la clave de backend/.env)
+node scripts/admin.mjs          # panel de reclamos contra la API real (backend + ng serve; clave en $env:ADMIN_PASSWORD)
 ```
+Newman (colección en `postman/`, ver `postman/README.md`): crea sus propios datos "QA Newman" y solo corre contra localhost. Desde PowerShell 5.1 los nombres de carpeta con tildes se rompen en `--folder`: lánzalo desde Git Bash.
+
 Sin navegador de Playwright descargado, usa el Chrome instalado: `$env:PW_CHANNEL='chrome'; node scripts/legal.mjs`.
 En PowerShell, ejecútalas con `node`; Git Bash convierte `/` en rutas.
 
 ## Panel de administración
-Entra en http://localhost:4200/admin/login con el usuario `admin`. La clave vigente de desarrollo está en `backend/.env` (variable `POSTMAN_ADMIN_NEW_PASSWORD`; no la compartas ni la imprimas). La cuenta se bloquea 15 minutos tras 5 fallos (se desbloquea con `UPDATE users SET locked_until = NULL, failed_attempts = 0 WHERE username = 'admin';`). Por ahora solo existe la sección **Reclamos**.
+Entra en http://localhost:4200/admin/login con el usuario `admin`. La clave vigente de desarrollo la define cada desarrollador: tras recrear la BD vuelve la clave inicial del seed (V3) y el primer ingreso obliga a cambiarla. Los scripts la toman de `$env:ADMIN_PASSWORD` (defínela con `Read-Host`) o, si existe, de la variable opcional `POSTMAN_ADMIN_NEW_PASSWORD` en `backend/.env` (hoy no está definida); no la compartas ni la imprimas. La cuenta se bloquea 15 minutos tras 5 fallos (se desbloquea con `UPDATE users SET locked_until = NULL, failed_attempts = 0 WHERE username = 'admin';`). Por ahora solo existe la sección **Reclamos**.
 
 Variable opcional del backend: `COMPLAINTS_OWNER_EMAIL` (aviso a la dueña por cada reclamo nuevo). El servicio de correo aún no está conectado: los correos quedan `PENDING`.
 
