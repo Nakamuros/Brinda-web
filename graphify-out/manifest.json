@@ -930,10 +930,10 @@
     "semantic_hash": "c23e44287386c1aea63515b704d7997e"
   },
   "frontend/src/app/pages/public/landing/sections/categories.ts": {
-    "mtime": 1794769217.0321474,
-    "seen": 1796093199.2818043,
-    "ast_hash": "a322f03698cf69621debc7c27a28afe9",
-    "semantic_hash": "a322f03698cf69621debc7c27a28afe9"
+    "mtime": 1796763680.4784405,
+    "seen": 1796769120.996614,
+    "ast_hash": "18fc2c8b81e59a4d00e47db8365c6cdb",
+    "semantic_hash": "18fc2c8b81e59a4d00e47db8365c6cdb"
   },
   "frontend/src/app/pages/public/landing/sections/hero-video.spec.ts": {
     "mtime": 1792975709.5350728,
@@ -1032,10 +1032,10 @@
     "semantic_hash": "8745b63906eecf76ffcec1c2e4bf0d6c"
   },
   "postman/BRINDA.postman_collection.json": {
-    "mtime": 1796090609.010489,
-    "seen": 1796093199.2818832,
-    "ast_hash": "84ee05875fd5c65958277b073fe48e42",
-    "semantic_hash": "84ee05875fd5c65958277b073fe48e42"
+    "mtime": 1796766523.873762,
+    "seen": 1796769120.9967153,
+    "ast_hash": "df3071716a9b82a99f5939981c6ff2e2",
+    "semantic_hash": "df3071716a9b82a99f5939981c6ff2e2"
   },
   "CLAUDE.md": {
     "mtime": 1794787648.056859,
@@ -1200,10 +1200,10 @@
     "semantic_hash": "50c94aa50f306bab2a5d23efd704fceb"
   },
   "frontend/scripts/catalogo-api.mjs": {
-    "mtime": 1793576139.4347715,
-    "seen": 1796093199.2817056,
-    "ast_hash": "d945da69c184381ce993a45c2cd2f605",
-    "semantic_hash": "d945da69c184381ce993a45c2cd2f605"
+    "mtime": 1796767532.8526816,
+    "seen": 1796769120.9964452,
+    "ast_hash": "16c29cd9e30990f85973a96b6427d7a4",
+    "semantic_hash": "16c29cd9e30990f85973a96b6427d7a4"
   },
   "frontend/scripts/catalogo.mjs": {
     "mtime": 1794769216.9493027,
@@ -1212,10 +1212,10 @@
     "semantic_hash": "b238713bdddedc91bddaf4416ee90e58"
   },
   "frontend/scripts/pedido.mjs": {
-    "mtime": 1796092155.4025016,
-    "seen": 1796093199.2817183,
-    "ast_hash": "815e1465c18c89dd314618cbc873dc08",
-    "semantic_hash": "815e1465c18c89dd314618cbc873dc08"
+    "mtime": 1796762799.567806,
+    "seen": 1796769120.9964726,
+    "ast_hash": "abfdd22f8fc18df334252cdd28c10f90",
+    "semantic_hash": "abfdd22f8fc18df334252cdd28c10f90"
   },
   "frontend/src/app/models/cart-line.ts": {
     "mtime": 1793040190.1311896,
@@ -1626,10 +1626,10 @@
     "semantic_hash": "16f350c0da9124d602f4f5fec607cdf8"
   },
   "frontend/scripts/admin.mjs": {
-    "mtime": 1794771777.2183967,
-    "seen": 1796093199.2816994,
-    "ast_hash": "c0a70c762a3e251d9f4197c723c3ce1b",
-    "semantic_hash": "c0a70c762a3e251d9f4197c723c3ce1b"
+    "mtime": 1796767637.1522524,
+    "seen": 1796769120.9964316,
+    "ast_hash": "25e8433a2aeaf1e4ada51941e46289f2",
+    "semantic_hash": "25e8433a2aeaf1e4ada51941e46289f2"
   },
   "frontend/scripts/age.mjs": {
     "mtime": 1793576139.4347715,
@@ -1908,10 +1908,10 @@
     "semantic_hash": "ab68687500a0a8a84bc21fb4840efc34"
   },
   "frontend/scripts/fixture.mjs": {
-    "mtime": 1794768496.9922037,
-    "seen": 1796093199.2817087,
-    "ast_hash": "4332f57ff855e5a13896515169bd9505",
-    "semantic_hash": "4332f57ff855e5a13896515169bd9505"
+    "mtime": 1796762782.6251125,
+    "seen": 1796769120.9964516,
+    "ast_hash": "ca2e13044601a23c2032cda997eeaa51",
+    "semantic_hash": "ca2e13044601a23c2032cda997eeaa51"
   },
   "frontend/scripts/fixtures/catalogo.json": {
     "mtime": 1794768474.3568509,
@@ -1920,10 +1920,10 @@
     "semantic_hash": "c534761f18f40375b2aab7a8f9c4a2ff"
   },
   "frontend/scripts/pedido-real.mjs": {
-    "mtime": 1796092155.4441493,
-    "seen": 1796093199.2817168,
-    "ast_hash": "309e81a0b684cc728bef6e660bc95e99",
-    "semantic_hash": "309e81a0b684cc728bef6e660bc95e99"
+    "mtime": 1796767532.8526816,
+    "seen": 1796769120.9964697,
+    "ast_hash": "4404a0a3cf9dec209053680de1d7984d",
+    "semantic_hash": "4404a0a3cf9dec209053680de1d7984d"
   },
   "frontend/src/app/admin/categorias/categorias.ts": {
     "mtime": 1794787061.1047378,
@@ -2106,10 +2106,10 @@
     "semantic_hash": "49440f99afa7072b7b0167eda9c040f9"
   },
   "frontend/scripts/pedido-creado.mjs": {
-    "mtime": 1796090608.9630747,
-    "seen": 1796093199.2817152,
-    "ast_hash": "9ed0bcb10af9689c45ec7de8f91911bd",
-    "semantic_hash": "9ed0bcb10af9689c45ec7de8f91911bd"
+    "mtime": 1796762799.567806,
+    "seen": 1796769120.996466,
+    "ast_hash": "edd827095147f19df390fc6fcc916a76",
+    "semantic_hash": "edd827095147f19df390fc6fcc916a76"
   },
   "frontend/scripts/reclamos-publico.mjs": {
     "mtime": 1796090608.9630747,
@@ -2248,5 +2248,23 @@
     "seen": 1796093199.281769,
     "ast_hash": "c10073284e0cb95d60acc768e3418c40",
     "semantic_hash": "c10073284e0cb95d60acc768e3418c40"
+  },
+  "database/setup/tools/importar_catalogo.mjs": {
+    "mtime": 1796756073.8839731,
+    "seen": 1796769120.9964025,
+    "ast_hash": "af63b528371496bd184b94c1fa31b9e9",
+    "semantic_hash": "af63b528371496bd184b94c1fa31b9e9"
+  },
+  "database/setup/tools/procesar_fotos.py": {
+    "mtime": 1796755961.1464875,
+    "seen": 1796769120.9964063,
+    "ast_hash": "7a34b75eb7745c37aeaf3e218f5dd6da",
+    "semantic_hash": "7a34b75eb7745c37aeaf3e218f5dd6da"
+  },
+  "frontend/src/app/pages/public/landing/sections/categories.spec.ts": {
+    "mtime": 1796763767.475808,
+    "seen": 1796769120.9966118,
+    "ast_hash": "e98175a2054f2774b54e44974254456c",
+    "semantic_hash": "e98175a2054f2774b54e44974254456c"
   }
 }
