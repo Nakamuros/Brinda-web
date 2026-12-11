@@ -26,7 +26,7 @@ Comprobar: `docker ps` debe listar `brinda-db` como `Up`.
 ### 2. Backend (terminal 2)
 ```powershell
 cd backend
-$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot"
+$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-21.0.10.7-hotspot"
 mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 Espera la línea `Started BrindaApplication` (unos 10 s). Escucha en el puerto 8080. Lee su configuración de `backend/.env` (ignorado por git; no lo compartas ni lo imprimas). El perfil `local` carga el seed de desarrollo (5 productos, categorías, 20 distritos).
