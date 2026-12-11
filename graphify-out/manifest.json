@@ -1068,9 +1068,9 @@
     "semantic_hash": ""
   },
   "avances.md": {
-    "mtime": 1796951784.3791287,
-    "seen": 1796952417.7131724,
-    "ast_hash": "85ac9227496f3f5e619cc0d514354609",
+    "mtime": 1796956845.3783655,
+    "seen": 1796956853.9769292,
+    "ast_hash": "a60f388a5133b7d42c136a05221eb161",
     "semantic_hash": ""
   },
   "backend/ENDPOINTS.md": {
@@ -1128,9 +1128,9 @@
     "semantic_hash": ""
   },
   "readme.md": {
-    "mtime": 1796951590.9541512,
-    "seen": 1796952417.713221,
-    "ast_hash": "bbf6fd17950f3148f89e1f7aff1cb393",
+    "mtime": 1796956505.2192988,
+    "seen": 1796956853.9769807,
+    "ast_hash": "b620281cded681df20c44cbc6d9aa620",
     "semantic_hash": ""
   },
   "frontend/scripts/prod-check.mjs": {
