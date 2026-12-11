@@ -14,7 +14,7 @@
 ## Esta PC pasa a ser la principal (2026-12-10)
 - **BD copiada de la otra PC:** `pg_dump -Fc` allá → `pg_restore --clean --if-exists` aquí (copia previa: `backups/brinda-antes-restaurar-2026-12-10.dump`; zip original en `backups/copia-otra-pc/`). Fotos copiadas a `backend/uploads/` (70 archivos). Quedan 81 productos en la BD (67 visibles en la API), 14 categorías públicas, 22 pedidos, migración V12. Clave del admin: la de la otra PC.
 - **Verificado:** las 66 fotos del catálogo responden 200; `scripts/catalogo-api.mjs` OK a 360/768/1440 (67 productos, nombres y chips iguales a la API, consola limpia). Aquí Playwright no tiene su navegador descargado: se usa Chrome (`channel: 'chrome'`); `catalogo-api.mjs` no lee `PW_CHANNEL`.
-- **JDK:** esta PC tiene `jdk-21.0.12.101-hotspot`; el readme quedó con la ruta de la otra PC (`jdk-21.0.10.7`).
+- **JDK:** esta PC tiene `jdk-21.0.12.101-hotspot`; el readme apunta a esa ruta; zip de la copia movido a `backups/brinda-copia.zip`.
 - **Decisión:** cada BD local es independiente (git solo sincroniza código y migraciones). Esta PC es la principal; los datos reales del catálogo se cargarán en producción (Render) en el Hito 3, que empieza el 2026-12-11. Las BD locales quedan para pruebas.
 
 ## Catálogo real en la BD local (2026-12-08) · solo local, sin commits
