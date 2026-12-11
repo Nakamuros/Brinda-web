@@ -69,7 +69,7 @@ export const CONTACT = {
   zones:
     'La Victoria, Cercado de Lima, Lince, Magdalena del Mar, Miraflores, Pueblo Libre, San Borja, San Isidro, San Luis, San Miguel, Santiago de Surco y Surquillo.',
   /** Lucía enviará las horas; por ahora solo los días (Términos §5). */
-  hours: 'Martes a domingo',
+  hours: 'Martes a domingo, de 10 a. m. a 12 de la medianoche',
   /** Teléfono tal como se muestra (mismo número que whatsappNumber). */
   phoneDisplay: '939 448 967',
   /** Domicilio de LEGAL.provider.address: no hay atención presencial. */
