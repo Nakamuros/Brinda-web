@@ -11,6 +11,12 @@
 - **Sin commits ni push.** Archivos para commitear y los que nunca van a git: al final de la sección de abajo. **Grafo** actualizado (ver "Grafo (2026-12-08)").
 - **Siguiente:** commit por temas (cuando el usuario lo pida), decisiones de diseño pendientes, datos de Lucía y Hito 3 (despliegue y carga del catálogo en producción).
 
+## Esta PC pasa a ser la principal (2026-12-10)
+- **BD copiada de la otra PC:** `pg_dump -Fc` allá → `pg_restore --clean --if-exists` aquí (copia previa: `backups/brinda-antes-restaurar-2026-12-10.dump`; zip original en `backups/copia-otra-pc/`). Fotos copiadas a `backend/uploads/` (70 archivos). Quedan 81 productos en la BD (67 visibles en la API), 14 categorías públicas, 22 pedidos, migración V12. Clave del admin: la de la otra PC.
+- **Verificado:** las 66 fotos del catálogo responden 200; `scripts/catalogo-api.mjs` OK a 360/768/1440 (67 productos, nombres y chips iguales a la API, consola limpia). Aquí Playwright no tiene su navegador descargado: se usa Chrome (`channel: 'chrome'`); `catalogo-api.mjs` no lee `PW_CHANNEL`.
+- **JDK:** esta PC tiene `jdk-21.0.12.101-hotspot`; el readme quedó con la ruta de la otra PC (`jdk-21.0.10.7`).
+- **Decisión:** cada BD local es independiente (git solo sincroniza código y migraciones). Esta PC es la principal; los datos reales del catálogo se cargarán en producción (Render) en el Hito 3, que empieza el 2026-12-11. Las BD locales quedan para pruebas.
+
 ## Catálogo real en la BD local (2026-12-08) · solo local, sin commits
 - **BD local recreada desde cero** (copia previa: `backups/brinda-antes-recrear-2026-12-08.dump`): `docker compose down -v` + `01_create_roles.sql` (claves de `backend/.env`) + zona horaria y `pg_trgm`; Flyway aplicó V1..V12. Vuelven del seed (V3, solo perfil local): `admin` con cambio de clave obligatorio, 3 categorías y 5 productos de ejemplo; V4 zonas provisionales (desactivadas por V12), V6 "Combos y promociones", V12 Lima - Tarifa base con 12 distritos. La clave del admin local se fijó con un script de un solo uso (ya borrado) que usa `database/setup/new-admin-hash.ps1`.
 - **Sin V13** (decisión del usuario): los ejemplos del seed los oculta el script de importación vía API.
