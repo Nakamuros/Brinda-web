@@ -30,7 +30,7 @@
   - **Newman** (todo salvo la `13`, que bloquea al admin): 179 peticiones, **231/231**. Correcciones: `00b.9` esperaba 200 y el ajuste responde 201; `11.1` sin vencidos saltaba a la `12.1` y se comía la `12b`, la `11b` y la `99` (bug anterior: la 12b/11b nunca corrían sin vencidos): ahora salta a `12b.1`; la `99` oculta todo lo visible de pruebas ("QA Newman" de cualquier corrida y "Producto Test" de la carpeta 10) y comprueba que el catálogo público no los muestre. Desde PowerShell 5.1 los nombres de carpeta con "·" y tildes llegan rotos a `--folder`: lanzar Newman desde bash o desde Node.
   - **Playwright** (todos menos `prod-check.mjs`): menu, catalogo 37, carrito 61, legal 102, catalogo-api 18, pedido 100, pedido-creado 83, admin-productos 30, admin 57, pedido-real 146, admin-pedidos 69, reclamos-publico 70, **sin fallas**. Ajustes por el catálogo real (tandas de 12): `catalogo-api.mjs` lee todas las páginas de la API y abre "Ver más" antes de comparar; `pedido-real.mjs` busca el producto por `?q=`. `admin.mjs` acepta `$env:ADMIN_PASSWORD` y espera el aviso de validación y la confirmación (antes fallaba al azar).
   - Datos de prueba que quedan en la BD local: 18 pedidos anulados, 3 pendientes de `pedido-real` (vencen solos, no tocan stock), 14 reclamos, categorías "QA Newman" y "Categoría Test …" inactivas y sus productos ocultos. Catálogo público intacto: 67 visibles; el stock de los 71 productos reales sigue igual al de la carga.
-- **Docs:** `readme.md` (clave del admin: `$env:ADMIN_PASSWORD`; `POSTMAN_ADMIN_NEW_PASSWORD` es opcional y hoy no existe en `backend/.env`) y `postman/README.md`. `readme.md` aún dice `jdk-21.0.12.101`; en este equipo está `jdk-21.0.10.7-hotspot`.
+- **Docs:** `readme.md` (clave del admin: `$env:ADMIN_PASSWORD`; `POSTMAN_ADMIN_NEW_PASSWORD` es opcional y hoy no existe en `backend/.env`) y `postman/README.md`. La ruta del JDK del readme es la de la PC principal (`jdk-21.0.12.101`); la otra PC tiene `jdk-21.0.10.7-hotspot`.
 - **Queda:**
   - Fotos de los 3 ocultos sin foto (Mike's Passion Fruit, Mike's mango, Mix de piqueo) y confirmar el tamaño del Sprite (Excel 1.5 L, foto 2.25 L).
   - Cócteles en lata (2 filas, marcas sin definir): no se cargaron; Lucía los crea desde el panel cuando tenga las marcas.
@@ -264,7 +264,7 @@ Orden C → A → B, aprobado por el usuario tras una fase de solo lectura. Comm
 
 ### Queda
 - La clave de admin para Postman no está en `backend/.env` (no existe `POSTMAN_ADMIN_NEW_PASSWORD`) ni en el entorno: falta la corrida completa de Newman (incluida la 07.1 del mensaje corto).
-- La ruta de `JAVA_HOME` de `readme.md` (`jdk-21.0.12.101`) no existe en esta PC (es `jdk-21.0.10.7-hotspot`).
+- La ruta de `JAVA_HOME` de `readme.md` es la de la PC principal (`jdk-21.0.12.101`); en la otra PC es `jdk-21.0.10.7-hotspot`.
 - Asesora: firma, correo, conservación, validez de la copia digital, feriados; textos de `/privacidad`.
 
 ## Limpieza y pedido real (2026-11-15)
